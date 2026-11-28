@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    --font-sans: 'Noto Sans Thai', system-ui, sans-serif;
+    --font-sans: 'Noto Sans Thai Variable', 'Noto Sans Thai', system-ui, sans-serif;
   }
 }
 

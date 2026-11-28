@@ -1,16 +1,11 @@
 // src/app/layout.tsx
 import type { Metadata, Viewport } from 'next'
-import { Noto_Sans_Thai } from 'next/font/google'
 import { Toaster } from 'react-hot-toast'
 import { ThemeProvider } from '@/components/ThemeProvider'
 import { SCHOOL_CONFIG } from '@/lib/config'
+// ฝังฟอนต์ไว้ในโปรเจกต์ (self-host) แทน next/font/google เพื่อไม่ให้ build พึ่ง Google Fonts
+import '@fontsource-variable/noto-sans-thai/wght.css'
 import './globals.css'
-
-const notoSansThai = Noto_Sans_Thai({
-  subsets: ['thai', 'latin'],
-  weight: ['300', '400', '500', '600'],
-  variable: '--font-sans',
-})
 
 export const metadata: Metadata = {
   title: 'TutorCloud — ระบบหลังบ้านสถาบันสอนพิเศษ',
@@ -41,7 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <meta name="apple-mobile-web-app-title" content="TutorCloud" />
         <meta name="mobile-web-app-capable" content="yes" />
       </head>
-      <body className={`${notoSansThai.variable} font-sans bg-surface dark:bg-[#1a2030] text-gray-900 dark:text-gray-100 antialiased`}>
+      <body className="font-sans bg-surface dark:bg-[#1a2030] text-gray-900 dark:text-gray-100 antialiased">
         <ThemeProvider>
           {children}
           <Toaster position="top-right" toastOptions={{ duration: 3000 }} />
