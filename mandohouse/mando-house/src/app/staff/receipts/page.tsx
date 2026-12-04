@@ -598,12 +598,10 @@ ${page('สำเนา — เก็บไว้ที่บริษัท', '
         r.company_customer_name, r.enrollment?.course?.name, r.items?.[0]?.description,
       ].filter(Boolean).join(' ').toLowerCase()
       return hay.includes(q)
-    }).sort((a, b) => {
-      // เรียงใบล่าสุดขึ้นก่อน (ตามวันที่ออก แล้วตามเวลาสร้าง)
-      const d = String(b.issued_at || '').localeCompare(String(a.issued_at || ''))
-      if (d !== 0) return d
-      return String(b.created_at || '').localeCompare(String(a.created_at || ''))
-    })
+    }).sort((a, b) =>
+      // เรียงตามเลขใบเสร็จ มาก→น้อย (กรองบัญชีแล้วเลขจะเรียงสวย 0088,0087,...)
+      String(b.receipt_number || '').localeCompare(String(a.receipt_number || ''), undefined, { numeric: true })
+    )
   }, [receipts, monthFilter, search, accountFilter])
 
   const filteredTotal = useMemo(
