@@ -287,7 +287,7 @@ export default function ReceiptsPage() {
     e.preventDefault()
 
     if (editReceipt) {
-      const { error } = await supabase.from('receipts').update({
+      const updatePayload: any = {
         payment_method: form.payment_method,
         notes: form.notes || null,
         issued_at: form.issued_at,
@@ -298,9 +298,27 @@ export default function ReceiptsPage() {
         company_customer_tax_id: form.company_customer_tax_id || null,
         company_customer_branch: form.company_customer_branch || null,
         company_customer_address: form.company_customer_address || null,
-      }).eq('id', editReceipt.id)
+      }
+
+      // กันเลขค้าง: ถ้าเปลี่ยนบัญชี แล้วเลขปัจจุบันอยู่ในชุด MDH/MHR ที่ไม่ตรงบัญชีใหม่ → ออกเลขใหม่ให้ตรงอัตโนมัติ
+      // (ใบค่าหนังสือที่เป็นเลข MH ไม่ถูกแตะ)
+      const curNo: string = editReceipt.receipt_number ?? ''
+      const expectedPrefix = form.paid_by === 'reserve' ? 'MHR' : 'MDH'
+      if (
+        form.paid_by !== editReceipt.paid_by &&
+        /^(MDH|MHR)-/.test(curNo) &&
+        !curNo.startsWith(expectedPrefix + '-')
+      ) {
+        const { data: newNo, error: noErr } = await supabase.rpc('next_company_receipt_number', {
+          p_school_id: schoolId,
+          p_type: form.paid_by === 'reserve' ? 'reserve' : 'company',
+        })
+        if (!noErr && newNo) updatePayload.receipt_number = newNo as string
+      }
+
+      const { error } = await supabase.from('receipts').update(updatePayload).eq('id', editReceipt.id)
       if (error) { toast.error('แก้ไขไม่สำเร็จ'); return }
-      toast.success('แก้ไขแล้ว')
+      toast.success('แก้ไขแล้ว' + (updatePayload.receipt_number ? ` · เลขใหม่ ${updatePayload.receipt_number}` : ''))
     } else {
       const en = enrollments.find(x => x.id === form.enrollment_id)
       if (!en) { toast.error('กรุณาเลือกนักเรียน'); return }
